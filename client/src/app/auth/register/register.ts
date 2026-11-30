@@ -1,5 +1,5 @@
 import {Component} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {MatButton} from "@angular/material/button";
 import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatError, MatInput, MatLabel} from "@angular/material/input";
@@ -11,6 +11,8 @@ import {MatFormField} from '@angular/material/form-field';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {ValidationErrors} from '../../shared/validation-errors/validation-errors';
 import {RegisterDto} from '../../../api';
+
+const NAME_MAX_LENGTH = 200;
 
 @Component({
   selector: 'app-register',
@@ -34,7 +36,7 @@ import {RegisterDto} from '../../../api';
   styleUrl: './register.css'
 })
 export class Register {
-  form: FormGroup;
+  form;
 
   disableRegister = false;
 
@@ -44,22 +46,31 @@ export class Register {
     private snackBar: MatSnackBar,
     private router: Router
   ) {
-    this.form = this.fb.group({
-      firstName: ['', [Validators.required, Validators.maxLength(1000)]],
-      lastName: ['', [Validators.required, Validators.maxLength(1000)]],
+    this.form = this.fb.nonNullable.group({
+      firstName: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
+      lastName: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
       email: ['', [Validators.required, Validators.email]],
-      acceptDataPrivacy: [false, [Validators.required, (control: FormControl) => control.value]],
-      acceptCodeOfConduct: [false, [Validators.required, (control: FormControl) => control.value]],
+      acceptDataPrivacy: [false, Validators.requiredTrue],
+      acceptCodeOfConduct: [false, Validators.requiredTrue],
     });
   }
 
-  register(ev: any) {
+  register(ev: Event) {
     ev.preventDefault();
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.disableRegister = true;
-    this.authService.register(this.form.getRawValue() as any as RegisterDto).subscribe((res: any) => {
-      this.snackBar.open("Account wurde registriert", 'OK', {})
-      this.router.navigate(['/' + ROUTES.LOGIN_SEND]);
-    }, (err) => this.disableRegister = false, () => this.disableRegister = false);
+    const account: RegisterDto = this.form.getRawValue();
+    this.authService.register(account).subscribe({
+      next: () => {
+        this.snackBar.open('Account wurde registriert', 'OK');
+        this.router.navigate(['/' + ROUTES.LOGIN_SEND]);
+      },
+      error: () => this.disableRegister = false,
+      complete: () => this.disableRegister = false,
+    });
   }
 
   protected readonly ROUTES = ROUTES;
