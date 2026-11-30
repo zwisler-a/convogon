@@ -9,11 +9,13 @@ export class AccountEntity {
     id: string;
 
     @ApiProperty({description: 'First name', example: 'Jon'})
-    @Column()
+    // Nullable: accounts created before names were collected have none (enforced on register instead).
+    @Column({nullable: true})
     firstName: string;
 
     @ApiProperty({description: 'Last name', example: 'Doe'})
-    @Column()
+    // Nullable: accounts created before names were collected have none (enforced on register instead).
+    @Column({nullable: true})
     lastName: string;
 
     @ApiProperty({description: 'Data privacy policy accepted at registration (time = createdAt)', example: true})
