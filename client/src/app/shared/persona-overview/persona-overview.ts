@@ -39,10 +39,10 @@ export class PersonaOverview {
 
   getAccommodationDisplayString(accommodation: any): string {
     if (accommodation == 'hut') {
-      return 'Hütte';
+      return 'Mehrbettzimmer (JH)';
     } else if (accommodation == 'tent') {
       return 'Mein Zelt / Van';
-    } else if (accommodation == 'other') {
+    } else if (accommodation == 'outside') {
       return 'Ich übernachte außerhalb';
     } else {
       return 'Unbekannt';
