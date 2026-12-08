@@ -87,7 +87,6 @@ export interface AccountEntity {
     firstName: string;
     /** Last name */
     lastName: string;
-    ip: string;
     acceptedDataPrivacy: boolean;
     acceptedCodeOfConduct: boolean;
     /** Email address of the account */

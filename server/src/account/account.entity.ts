@@ -9,26 +9,24 @@ export class AccountEntity {
     id: string;
 
     @ApiProperty({description: 'First name', example: 'Jon'})
+    // Nullable: accounts created before names were collected have none (enforced on register instead).
     @Column({nullable: true})
     firstName: string;
 
     @ApiProperty({description: 'Last name', example: 'Doe'})
+    // Nullable: accounts created before names were collected have none (enforced on register instead).
     @Column({nullable: true})
     lastName: string;
 
-    @ApiProperty()
-    @Column({nullable: true})
-    ip: string;
-
-    @ApiProperty()
-    @Column({nullable: true, default: false})
+    @ApiProperty({description: 'Data privacy policy accepted at registration (time = createdAt)', example: true})
+    @Column({default: false})
     acceptedDataPrivacy: boolean;
 
-    @ApiProperty()
-    @Column({nullable: true, default: false})
+    @ApiProperty({description: 'Code of Conduct accepted at registration (time = createdAt)', example: true})
+    @Column({default: false})
     acceptedCodeOfConduct: boolean;
 
-    @ApiProperty({description: 'Email address of the account', example: 'user@example.com'})
+    @ApiProperty({description: 'Email address of the account, stored lowercase', example: 'user@example.com'})
     @Column({unique: true})
     email: string;
 

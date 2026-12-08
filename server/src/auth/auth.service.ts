@@ -1,4 +1,4 @@
-import {BadRequestException, HttpException, HttpStatus, Injectable} from '@nestjs/common';
+import {BadRequestException, HttpException, HttpStatus, Injectable, UnauthorizedException} from '@nestjs/common';
 import {Repository} from 'typeorm';
 import {InjectRepository} from '@nestjs/typeorm';
 import {JwtService} from '@nestjs/jwt';
@@ -6,7 +6,7 @@ import {AccountEntity} from "../account/account.entity";
 import {JwtPayloadDto} from "./jwt-payload.dto";
 import {MailService} from "../mail/mail.service";
 import {mailTemplateHtml, mailTemplateText} from "../constants";
-import {RegisterDto} from "./dto/register.dto";
+import {RegisterDto, validateRegisterDto} from "./dto/register.dto";
 
 @Injectable()
 export class AuthService {
@@ -17,8 +17,23 @@ export class AuthService {
     ) {
     }
 
+    /** Emails are stored and looked up trimmed and lowercase. */
+    static normalizeEmail(mail: string): string {
+        return mail.trim().toLowerCase();
+    }
+
+    private findByEmail(mail: string) {
+        return this.userRepo.findOne({where: {email: AuthService.normalizeEmail(mail)}});
+    }
+
     async signIn(mail: string) {
-        const user = await this.userRepo.findOneOrFail({where: {email: mail}});
+        if (typeof mail !== 'string') {
+            throw new UnauthorizedException();
+        }
+        const user = await this.findByEmail(mail);
+        if (!user) {
+            throw new UnauthorizedException();
+        }
         const payload: JwtPayloadDto = {
             user_id: user.id,
             role: user.role,
@@ -32,25 +47,26 @@ export class AuthService {
     }
 
 
-    async register(account: RegisterDto, ip: string): Promise<{ id: string }> {
-        if (!account.acceptCodeOfConduct || !account.acceptDataPrivacy) {
-            throw new BadRequestException('Code of Conduct or Data privacy is not accepted');
+    async register(account: RegisterDto): Promise<{ id: string }> {
+        const error = validateRegisterDto(account);
+        if (error) {
+            throw new BadRequestException(error);
         }
-        const existing = await this.userRepo.findOne({where: {email: account.email}});
+        const email = AuthService.normalizeEmail(account.email);
+        const existing = await this.findByEmail(email);
         if (existing) {
             throw new HttpException('Email already registered', HttpStatus.CONFLICT);
         }
 
         const user = this.userRepo.create({
-            email: account.email,
-            firstName: account.firstName,
-            lastName: account.lastName,
+            email,
+            firstName: account.firstName.trim(),
+            lastName: account.lastName.trim(),
             acceptedCodeOfConduct: account.acceptCodeOfConduct,
             acceptedDataPrivacy: account.acceptDataPrivacy,
-            ip: ip
         });
         await this.userRepo.save(user);
-        await this.signIn(account.email);
+        await this.signIn(email);
         return {id: user.id};
     }
 

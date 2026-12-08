@@ -3,7 +3,7 @@
     <img src="/convogon.png" alt="">
     <p class="headline">ConVogon</p>
     <p class="subheadline">Dein freundlicher LARP-Anmeldehelfer</p>
-    <p>Nordmannen e.V. präsentiert: ConFrontation 2026</p>
+    <p>Nordmannen e.V. präsentiert: Skjoldland VI</p>
   </div>
   <mat-card>
     <mat-card-header>
@@ -13,14 +13,14 @@
       <form [formGroup]="form" (ngSubmit)="register($event)" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>Vorname</mat-label>
-          <input matInput type="email" formControlName="firstName" autocomplete="firstname">
+          <input matInput type="text" formControlName="firstName" autocomplete="given-name">
           <mat-error>
             <app-validation-errors controlName="firstName"/>
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Nachname</mat-label>
-          <input matInput type="email" formControlName="lastName" autocomplete="lastname">
+          <input matInput type="text" formControlName="lastName" autocomplete="family-name">
           <mat-error>
             <app-validation-errors controlName="lastName"/>
           </mat-error>
@@ -35,20 +35,20 @@
             <mat-error>Gib eine gültige E-Mail-Adresse ein</mat-error>
           }
         </mat-form-field>
-        <mat-checkbox formControlName="acceptDataPrivacy" required #data>
+        <mat-checkbox formControlName="acceptDataPrivacy">
           Ich bestätige, die <a [routerLink]="['/' + ROUTES.DATA]">Datenschutzerklärung</a> gelesen zu haben und stimme
           der Verarbeitung meiner Daten im Rahmen des LARP zu.
         </mat-checkbox>
-        <mat-checkbox formControlName="acceptCodeOfConduct" required #coc>
+        <mat-checkbox formControlName="acceptCodeOfConduct">
           Ich habe den <a [routerLink]="['/' + ROUTES.CONDUCT]">Code of Conduct</a> gelesen und verpflichte mich, ihn
           einzuhalten.
         </mat-checkbox>
         <br/>
-        <button mat-flat-button [disabled]="!data.checked || !coc.checked || disableRegister">
+        <button mat-flat-button type="submit" [disabled]="form.invalid || disableRegister">
           {{ 'Registrieren' }}
         </button>
         <br/>
-        <button mat-button [routerLink]="['/' + ROUTES.LOGIN]">
+        <button mat-button type="button" [routerLink]="['/' + ROUTES.LOGIN]">
           {{ 'Ich habe bereits einen Account' }}
         </button>
       </form>
